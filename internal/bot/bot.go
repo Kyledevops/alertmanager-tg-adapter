@@ -756,11 +756,14 @@ func loadTemplate(path string) (*template.Template, error) {
 		// with the optional second map, keys whose value matches it (dedupe
 		// per-alert labels against CommonLabels).
 		"sortedPairs": func(labels map[string]string, common ...map[string]string) []LabelPair {
-			var dedupe map[string]string
-			if len(common) > 0 {
-				dedupe = common[0]
+			// Common block (no dedupe map): cluster/namespace are already shown
+			// as header badges, so skip them. Per-alert block: only drop labels
+			// equal to a common label — a cluster/namespace that differs between
+			// alerts has no header badge and must stay visible.
+			if len(common) == 0 {
+				return sortedLabelPairs(labels, headerLabels, nil)
 			}
-			return sortedLabelPairs(labels, headerLabels, dedupe)
+			return sortedLabelPairs(labels, nil, common[0])
 		},
 		"maxNameLen": maxNameLen,
 	}
