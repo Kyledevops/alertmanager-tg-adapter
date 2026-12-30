@@ -199,6 +199,10 @@ func (b *Bot) cleanupCaches() {
 func (b *Bot) HandleUpdates() {
 	u := tgbotapi.NewUpdate(0)
 	u.Timeout = 60
+	// Telegram persists allowed_updates per bot token across calls. If any other
+	// client of this token narrows it, callback_query stops arriving and the
+	// Ack/Silence buttons silently do nothing, so pin the list on every poll.
+	u.AllowedUpdates = []string{"message", "callback_query"}
 
 	updates := b.API.GetUpdatesChan(u)
 
